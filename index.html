@@ -44,8 +44,21 @@
             gap: 0.65rem;
         }
 
+        #registerForm {
+            display: grid;
+            gap: 0.65rem;
+        }
+
+        #registerForm[hidden],
+        #loginPanel[hidden],
+        #logoutButton[hidden] {
+            display: none;
+        }
+
         #username,
-        #password {
+        #password,
+        #registerUsername,
+        #registerPassword {
             width: 100%;
             padding: 0.75rem;
             border: 1px solid #cbd5e1;
@@ -54,7 +67,9 @@
         }
 
         #username:focus,
-        #password:focus {
+        #password:focus,
+        #registerUsername:focus,
+        #registerPassword:focus {
             border-color: #2563eb;
             outline: 3px solid rgb(37 99 235 / 18%);
         }
@@ -83,6 +98,17 @@
             background: #1d4ed8;
         }
 
+        button.secondary {
+            width: 100%;
+            margin-top: 0.75rem;
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        button.secondary:hover {
+            background: #cbd5e1;
+        }
+
         button:focus-visible,
         .toggle-password input:focus-visible {
             outline: 3px solid #93c5fd;
@@ -94,6 +120,10 @@
             margin: 1rem 0 0;
             color: #166534;
         }
+
+        #message.error {
+            color: #b91c1c;
+        }
     </style>
 </head>
 <body>
@@ -101,43 +131,155 @@
         <h1>Login Application</h1>
         <p class="subtitle">QA Engineer: Viswa</p>
 
-        <form id="loginForm">
-            <label for="username">Username:</label>
-            <input id="username" type="text" required>
+        <div id="loginPanel">
+            <form id="loginForm">
+                <label for="username">Username:</label>
+                <input id="username" name="username" type="text" autocomplete="username" required>
 
-            <label for="password">Password:</label>
-            <input id="password" type="password" minlength="8" required>
-            <label class="toggle-password" for="togglePassword">
-                <input id="togglePassword" type="checkbox">
-                Show password
-            </label>
+                <label for="password">Password:</label>
+                <input id="password" name="password" type="password" minlength="8" maxlength="72" autocomplete="current-password" required>
+                <label class="toggle-password" for="togglePassword">
+                    <input id="togglePassword" type="checkbox">
+                    Show password
+                </label>
 
-            <button type="submit">Login</button>
+                <button type="submit">Login</button>
+            </form>
+            <button class="secondary" id="showRegister" type="button">Create an account</button>
+        </div>
+
+        <form id="registerForm" hidden>
+            <label for="registerUsername">Choose a username:</label>
+            <input id="registerUsername" name="username" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}" autocomplete="username" required>
+
+            <label for="registerPassword">Choose a password (at least 8 characters):</label>
+            <input id="registerPassword" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+
+            <button type="submit">Create account</button>
+            <button class="secondary" id="showLogin" type="button">Back to login</button>
         </form>
 
+        <button id="logoutButton" type="button" hidden>Log out</button>
         <p id="message" aria-live="polite"></p>
     </main>
 
     <script>
         const passwordInput = document.getElementById("password");
+        const loginPanel = document.getElementById("loginPanel");
+        const loginForm = document.getElementById("loginForm");
+        const registerForm = document.getElementById("registerForm");
+        const logoutButton = document.getElementById("logoutButton");
+        const message = document.getElementById("message");
+
+        function showMessage(text, isError) {
+            message.textContent = text;
+            message.classList.toggle("error", isError);
+        }
+
+        function showLogin() {
+            loginPanel.hidden = false;
+            registerForm.hidden = true;
+            logoutButton.hidden = true;
+        }
+
+        function showSignedIn(username) {
+            loginPanel.hidden = true;
+            registerForm.hidden = true;
+            logoutButton.hidden = false;
+            showMessage("Signed in as " + username + ".", false);
+        }
+
+        async function sendRequest(url, body) {
+            const response = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body)
+            });
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "The request failed.");
+            }
+
+            return result;
+        }
+
+        function showRequestError(error) {
+            const text = error instanceof TypeError
+                ? "Cannot connect to the server. Start it with npm start."
+                : error.message;
+            showMessage(text, true);
+        }
+
         document.getElementById("togglePassword").addEventListener("change", function () {
             passwordInput.type = this.checked ? "text" : "password";
         });
 
-        document.getElementById("loginForm").addEventListener("submit", function (event) {
+        loginForm.addEventListener("submit", async function (event) {
             event.preventDefault();
 
-            const username = document.getElementById("username").value.trim();
-            const password = document.getElementById("password").value;
-            const message = document.getElementById("message");
-
-            if (username === "" || password.length < 8) {
-                message.textContent = "Invalid username or password.";
-                return;
+            try {
+                const result = await sendRequest("/api/login", {
+                    username: document.getElementById("username").value.trim(),
+                    password: passwordInput.value
+                });
+                showSignedIn(result.username);
+            } catch (error) {
+                showRequestError(error);
             }
-
-            message.textContent = "Login successful.";
         });
+
+        document.getElementById("showRegister").addEventListener("click", function () {
+            loginPanel.hidden = true;
+            registerForm.hidden = false;
+            showMessage("", false);
+        });
+
+        document.getElementById("showLogin").addEventListener("click", function () {
+            showLogin();
+            showMessage("", false);
+        });
+
+        registerForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            try {
+                const username = document.getElementById("registerUsername").value.trim();
+                await sendRequest("/api/register", {
+                    username: username,
+                    password: document.getElementById("registerPassword").value
+                });
+                loginForm.reset();
+                document.getElementById("username").value = username;
+                showLogin();
+                showMessage("Account created. You can now log in.", false);
+            } catch (error) {
+                showRequestError(error);
+            }
+        });
+
+        logoutButton.addEventListener("click", async function () {
+            try {
+                await sendRequest("/api/logout", {});
+                showLogin();
+                loginForm.reset();
+                showMessage("You have been logged out.", false);
+            } catch (error) {
+                showRequestError(error);
+            }
+        });
+
+        fetch("/api/me")
+            .then(async function (response) {
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || "Could not check the login session.");
+                }
+                if (result.authenticated) {
+                    showSignedIn(result.username);
+                }
+            })
+            .catch(showRequestError);
     </script>
 </body>
 </html>
