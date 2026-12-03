@@ -1,26 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QA Login Testing</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            display: grid;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1.5rem;
+            place-items: center;
+            background: linear-gradient(135deg, #e0f2fe, #eef2ff);
+            color: #1e293b;
+            font-family: Arial, sans-serif;
+        }
+
+        .login-card {
+            width: min(100%, 26rem);
+            padding: 2rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            background: #fff;
+            box-shadow: 0 1rem 2.5rem rgb(15 23 42 / 12%);
+        }
+
+        h1 {
+            margin: 0 0 0.5rem;
+            font-size: 1.75rem;
+        }
+
+        .subtitle {
+            margin: 0 0 1.5rem;
+            color: #64748b;
+        }
+
+        #loginForm {
+            display: grid;
+            gap: 0.65rem;
+        }
+
+        #username,
+        #password {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.5rem;
+            font: inherit;
+        }
+
+        #username:focus,
+        #password:focus {
+            border-color: #2563eb;
+            outline: 3px solid rgb(37 99 235 / 18%);
+        }
+
+        .toggle-password {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #475569;
+            font-size: 0.9rem;
+        }
+
+        button {
+            margin-top: 0.5rem;
+            padding: 0.8rem;
+            border: 0;
+            border-radius: 0.5rem;
+            background: #2563eb;
+            color: #fff;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:focus-visible,
+        .toggle-password input:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 2px;
+        }
+
+        #message {
+            min-height: 1.25rem;
+            margin: 1rem 0 0;
+            color: #166534;
+        }
+    </style>
+</head>
 <body>
-    <h1>Login Application</h1>
-    <p>QA Engineer: Viswa</p>
+    <main class="login-card">
+        <h1>Login Application</h1>
+        <p class="subtitle">QA Engineer: Viswa</p>
 
-    <form id="loginForm">
-        <label for="username">Username:</label>
-        <input id="username" type="text" required>
+        <form id="loginForm">
+            <label for="username">Username:</label>
+            <input id="username" type="text" required>
 
-        <br><br>
+            <label for="password">Password:</label>
+            <input id="password" type="password" minlength="8" required>
+            <label class="toggle-password" for="togglePassword">
+                <input id="togglePassword" type="checkbox">
+                Show password
+            </label>
 
-        <label for="password">Password:</label>
-        <input id="password" type="password" minlength="8" required>
-        <label for="togglePassword">
-            <input id="togglePassword" type="checkbox">
-            Show password
-        </label>
+            <button type="submit">Login</button>
+        </form>
 
-        <br><br>
-
-        <button type="submit">Login<S/button>
-    </form>
-
-    <p id="message"></p>
+        <p id="message" aria-live="polite"></p>
+    </main>
 
     <script>
         const passwordInput = document.getElementById("password");
@@ -44,3 +140,4 @@
         });
     </script>
 </body>
+</html>
