@@ -10,15 +10,24 @@
 
         <label for="password">Password:</label>
         <input id="password" type="password" minlength="8" required>
+        <label for="togglePassword">
+            <input id="togglePassword" type="checkbox">
+            Show password
+        </label>
 
         <br><br>
 
-        <button type="submit">Login</button>
+        <button type="submit">Login<S/button>
     </form>
 
     <p id="message"></p>
 
     <script>
+        const passwordInput = document.getElementById("password");
+        document.getElementById("togglePassword").addEventListener("change", function () {
+            passwordInput.type = this.checked ? "text" : "password";
+        });
+
         document.getElementById("loginForm").addEventListener("submit", function (event) {
             event.preventDefault();
 
