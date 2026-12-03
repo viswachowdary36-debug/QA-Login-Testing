@@ -1,13 +1,37 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>QA Login Testing</title>
-</head>
 <body>
     <h1>Login Application</h1>
     <p>QA Engineer: Viswa</p>
-    <p>Testing: Login functionality</p>
-    <p>Status: Testing in progress</p>
+
+    <form id="loginForm">
+        <label for="username">Username:</label>
+        <input id="username" type="text" required>
+
+        <br><br>
+
+        <label for="password">Password:</label>
+        <input id="password" type="password" minlength="8" required>
+
+        <br><br>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p id="message"></p>
+
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+            const message = document.getElementById("message");
+
+            if (username === "" || password.length < 8) {
+                message.textContent = "Invalid username or password.";
+                return;
+            }
+
+            message.textContent = "Login successful.";
+        });
+    </script>
 </body>
-</html>
-    <p>Password validation: Minimum 8 characters</p>
