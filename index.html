@@ -20,7 +20,7 @@
             font-family: Arial, sans-serif;
         }
 
-        .login-card {
+        main {
             width: min(100%, 26rem);
             padding: 2rem;
             border: 1px solid #e2e8f0;
@@ -29,12 +29,16 @@
             box-shadow: 0 1rem 2.5rem rgb(15 23 42 / 12%);
         }
 
+        main.dashboard-active {
+            width: min(100%, 56rem);
+        }
+
         h1 {
             margin: 0 0 0.5rem;
             font-size: 1.75rem;
         }
 
-        .subtitle {
+        main > p:first-of-type {
             margin: 0 0 1.5rem;
             color: #64748b;
         }
@@ -44,21 +48,8 @@
             gap: 0.65rem;
         }
 
-        #registerForm {
-            display: grid;
-            gap: 0.65rem;
-        }
-
-        #registerForm[hidden],
-        #loginPanel[hidden],
-        #logoutButton[hidden] {
-            display: none;
-        }
-
         #username,
-        #password,
-        #registerUsername,
-        #registerPassword {
+        #password {
             width: 100%;
             padding: 0.75rem;
             border: 1px solid #cbd5e1;
@@ -67,19 +58,13 @@
         }
 
         #username:focus,
-        #password:focus,
-        #registerUsername:focus,
-        #registerPassword:focus {
+        #password:focus {
             border-color: #2563eb;
             outline: 3px solid rgb(37 99 235 / 18%);
         }
 
-        .toggle-password {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: #475569;
-            font-size: 0.9rem;
+        #togglePassword {
+            accent-color: #2563eb;
         }
 
         button {
@@ -98,19 +83,8 @@
             background: #1d4ed8;
         }
 
-        button.secondary {
-            width: 100%;
-            margin-top: 0.75rem;
-            background: #e2e8f0;
-            color: #1e293b;
-        }
-
-        button.secondary:hover {
-            background: #cbd5e1;
-        }
-
         button:focus-visible,
-        .toggle-password input:focus-visible {
+        #togglePassword:focus-visible {
             outline: 3px solid #93c5fd;
             outline-offset: 2px;
         }
@@ -124,162 +98,202 @@
         #message.error {
             color: #b91c1c;
         }
+
+        [hidden] {
+            display: none;
+        }
+
+        #dashboard {
+            margin-top: 2rem;
+        }
+
+        .dashboard-heading {
+            margin-bottom: 1.5rem;
+        }
+
+        .dashboard-heading h2 {
+            margin: 0 0 0.5rem;
+            font-size: 1.6rem;
+        }
+
+        .dashboard-heading p,
+        .dashboard-card p {
+            margin: 0;
+            color: #475569;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+            gap: 1rem;
+        }
+
+        .dashboard-card {
+            min-height: 8rem;
+            padding: 1.25rem;
+            border: 1px solid #dbeafe;
+            border-radius: 0.75rem;
+            background: #eff6ff;
+        }
+
+        .dashboard-card h3 {
+            margin: 0 0 0.75rem;
+            color: #475569;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .dashboard-value {
+            color: #1e3a8a !important;
+            font-size: 1.2rem;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        #logoutButton {
+            min-width: 8rem;
+            margin-top: 1rem;
+            background: #dc2626;
+        }
+
+        #logoutButton:hover {
+            background: #b91c1c;
+        }
     </style>
 </head>
 <body>
-    <main class="login-card">
+    <main>
         <h1>Login Application</h1>
-        <p class="subtitle">QA Engineer: Viswa</p>
+        <p>QA Engineer: Viswa</p>
 
-        <div id="loginPanel">
-            <form id="loginForm">
-                <label for="username">Username:</label>
-                <input id="username" name="username" type="text" autocomplete="username" required>
+        <form id="loginForm">
+            <label for="username">Username:</label>
+            <input id="username" type="text" required>
 
-                <label for="password">Password:</label>
-                <input id="password" name="password" type="password" minlength="8" maxlength="72" autocomplete="current-password" required>
-                <label class="toggle-password" for="togglePassword">
-                    <input id="togglePassword" type="checkbox">
-                    Show password
-                </label>
+            <label for="password">Password:</label>
+            <input id="password" type="password" minlength="8" required>
+            <label for="togglePassword">
+                <input id="togglePassword" type="checkbox">
+                Show password
+            </label>
 
-                <button type="submit">Login</button>
-            </form>
-            <button class="secondary" id="showRegister" type="button">Create an account</button>
-        </div>
-
-        <form id="registerForm" hidden>
-            <label for="registerUsername">Choose a username:</label>
-            <input id="registerUsername" name="username" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}" autocomplete="username" required>
-
-            <label for="registerPassword">Choose a password (at least 8 characters):</label>
-            <input id="registerPassword" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
-
-            <button type="submit">Create account</button>
-            <button class="secondary" id="showLogin" type="button">Back to login</button>
+            <button type="submit">Login</button>
         </form>
 
-        <button id="logoutButton" type="button" hidden>Log out</button>
         <p id="message" aria-live="polite"></p>
+
+        <section id="dashboard" hidden aria-live="polite">
+            <header class="dashboard-heading">
+                <h2 id="welcomeTitle">Welcome</h2>
+                <p>Your account overview and sign-in status.</p>
+            </header>
+            <div class="dashboard-grid">
+                <article class="dashboard-card">
+                    <h3>Account</h3>
+                    <p id="accountStatus" class="dashboard-value"></p>
+                </article>
+                <article class="dashboard-card">
+                    <h3>Sign-in status</h3>
+                    <p class="dashboard-value">Active</p>
+                </article>
+                <article class="dashboard-card">
+                    <h3>Session</h3>
+                    <p>Authenticated</p>
+                </article>
+            </div>
+            <button id="logoutButton" type="button">Logout</button>
+        </section>
     </main>
 
     <script>
         const passwordInput = document.getElementById("password");
-        const loginPanel = document.getElementById("loginPanel");
         const loginForm = document.getElementById("loginForm");
-        const registerForm = document.getElementById("registerForm");
-        const logoutButton = document.getElementById("logoutButton");
         const message = document.getElementById("message");
-
-        function showMessage(text, isError) {
-            message.textContent = text;
-            message.classList.toggle("error", isError);
-        }
-
-        function showLogin() {
-            loginPanel.hidden = false;
-            registerForm.hidden = true;
-            logoutButton.hidden = true;
-        }
-
-        function showSignedIn(username) {
-            loginPanel.hidden = true;
-            registerForm.hidden = true;
-            logoutButton.hidden = false;
-            showMessage("Signed in as " + username + ".", false);
-        }
-
-        async function sendRequest(url, body) {
-            const response = await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(body)
-            });
-            const result = await response.json();
-
-            if (!response.ok) {
-                throw new Error(result.error || "The request failed.");
-            }
-
-            return result;
-        }
-
-        function showRequestError(error) {
-            const text = error instanceof TypeError
-                ? "Cannot connect to the server. Start it with npm start."
-                : error.message;
-            showMessage(text, true);
-        }
+        const dashboard = document.getElementById("dashboard");
+        const appMain = document.querySelector("main");
 
         document.getElementById("togglePassword").addEventListener("change", function () {
             passwordInput.type = this.checked ? "text" : "password";
         });
 
+        function showDashboard(username) {
+            loginForm.hidden = true;
+            appMain.classList.add("dashboard-active");
+            passwordInput.value = "";
+            message.textContent = "";
+            message.classList.remove("error");
+            document.getElementById("welcomeTitle").textContent = `Welcome, ${username}`;
+            document.getElementById("accountStatus").textContent = `Account: ${username}`;
+            dashboard.hidden = false;
+        }
+
+        async function checkSession() {
+            try {
+                const response = await fetch("/api/me");
+                const data = await response.json();
+                if (data.authenticated) {
+                    showDashboard(data.username);
+                }
+            } catch {
+                message.textContent = "Unable to check the login session.";
+                message.classList.add("error");
+            }
+        }
+
         loginForm.addEventListener("submit", async function (event) {
             event.preventDefault();
 
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+
+            if (username === "" || password.length < 8) {
+                message.textContent = "Invalid username or password.";
+                message.classList.add("error");
+                return;
+            }
+
             try {
-                const result = await sendRequest("/api/login", {
-                    username: document.getElementById("username").value.trim(),
-                    password: passwordInput.value
+                const response = await fetch("/api/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password })
                 });
-                showSignedIn(result.username);
-            } catch (error) {
-                showRequestError(error);
-            }
-        });
+                const data = await response.json();
 
-        document.getElementById("showRegister").addEventListener("click", function () {
-            loginPanel.hidden = true;
-            registerForm.hidden = false;
-            showMessage("", false);
-        });
-
-        document.getElementById("showLogin").addEventListener("click", function () {
-            showLogin();
-            showMessage("", false);
-        });
-
-        registerForm.addEventListener("submit", async function (event) {
-            event.preventDefault();
-
-            try {
-                const username = document.getElementById("registerUsername").value.trim();
-                await sendRequest("/api/register", {
-                    username: username,
-                    password: document.getElementById("registerPassword").value
-                });
-                loginForm.reset();
-                document.getElementById("username").value = username;
-                showLogin();
-                showMessage("Account created. You can now log in.", false);
-            } catch (error) {
-                showRequestError(error);
-            }
-        });
-
-        logoutButton.addEventListener("click", async function () {
-            try {
-                await sendRequest("/api/logout", {});
-                showLogin();
-                loginForm.reset();
-                showMessage("You have been logged out.", false);
-            } catch (error) {
-                showRequestError(error);
-            }
-        });
-
-        fetch("/api/me")
-            .then(async function (response) {
-                const result = await response.json();
                 if (!response.ok) {
-                    throw new Error(result.error || "Could not check the login session.");
+                    message.textContent = data.error || "Login failed.";
+                    message.classList.add("error");
+                    return;
                 }
-                if (result.authenticated) {
-                    showSignedIn(result.username);
+
+                showDashboard(data.username);
+            } catch {
+                message.textContent = "Unable to connect to the server.";
+                message.classList.add("error");
+            }
+        });
+
+        document.getElementById("logoutButton").addEventListener("click", async function () {
+            try {
+                const response = await fetch("/api/logout", { method: "POST" });
+                if (!response.ok) {
+                    throw new Error("Logout failed");
                 }
-            })
-            .catch(showRequestError);
+
+                dashboard.hidden = true;
+                loginForm.hidden = false;
+                appMain.classList.remove("dashboard-active");
+                document.getElementById("username").value = "";
+                passwordInput.value = "";
+                message.textContent = "Logged out successfully.";
+                message.classList.remove("error");
+            } catch {
+                message.textContent = "Unable to log out.";
+                message.classList.add("error");
+            }
+        });
+
+        checkSession();
     </script>
 </body>
 </html>
