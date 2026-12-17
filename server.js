@@ -43,13 +43,15 @@ function createApp(options = {}) {
         }
     }));
 
-    const authLimiter = rateLimit({
+    const createAuthLimiter = () => rateLimit({
         windowMs: 15 * 60 * 1000,
         limit: 10,
         standardHeaders: "draft-8",
         legacyHeaders: false,
         message: { error: "Too many attempts. Please wait 15 minutes and try again." }
     });
+    const registrationLimiter = createAuthLimiter();
+    const loginLimiter = createAuthLimiter();
 
     app.get("/", (req, res) => {
         res.sendFile(path.join(__dirname, "index.html"));
@@ -62,7 +64,7 @@ function createApp(options = {}) {
         res.json({ authenticated: true, username: req.session.user.username });
     });
 
-    app.post("/api/register", authLimiter, async (req, res, next) => {
+    app.post("/api/register", registrationLimiter, async (req, res, next) => {
         const { username, password } = req.body || {};
         if (typeof username !== "string" || !USERNAME_PATTERN.test(username.trim())) {
             return res.status(400).json({
@@ -90,7 +92,7 @@ function createApp(options = {}) {
         }
     });
 
-    app.post("/api/login", authLimiter, async (req, res, next) => {
+    app.post("/api/login", loginLimiter, async (req, res, next) => {
         const { username, password } = req.body || {};
         if (typeof username !== "string" || typeof password !== "string") {
             return res.status(400).json({ error: "Enter a username and password." });

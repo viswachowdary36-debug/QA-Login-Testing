@@ -43,13 +43,16 @@
             color: #64748b;
         }
 
-        #loginForm {
+        .auth-form {
             display: grid;
             gap: 0.65rem;
         }
 
         #username,
-        #password {
+        #password,
+        #signupUsername,
+        #signupPassword,
+        #confirmPassword {
             width: 100%;
             padding: 0.75rem;
             border: 1px solid #cbd5e1;
@@ -58,12 +61,35 @@
         }
 
         #username:focus,
-        #password:focus {
+        #password:focus,
+        #signupUsername:focus,
+        #signupPassword:focus,
+        #confirmPassword:focus {
             border-color: #2563eb;
             outline: 3px solid rgb(37 99 235 / 18%);
         }
 
-        #togglePassword {
+        .form-switch {
+            margin: 1rem 0 0;
+            color: #64748b;
+            text-align: center;
+        }
+
+        .form-switch button {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+
+        .form-switch button:hover {
+            background: transparent;
+            text-decoration: underline;
+        }
+
+        #togglePassword,
+        #toggleSignupPassword {
             accent-color: #2563eb;
         }
 
@@ -84,7 +110,8 @@
         }
 
         button:focus-visible,
-        #togglePassword:focus-visible {
+        #togglePassword:focus-visible,
+        #toggleSignupPassword:focus-visible {
             outline: 3px solid #93c5fd;
             outline-offset: 2px;
         }
@@ -180,7 +207,7 @@
             <p>QA Engineer: Viswa</p>
         </header>
 
-        <form id="loginForm">
+        <form id="loginForm" class="auth-form">
             <label for="username">Username:</label>
             <input id="username" type="text" required>
 
@@ -193,6 +220,33 @@
 
             <button type="submit">Login</button>
         </form>
+
+        <p id="loginSwitch" class="form-switch">
+            Don&apos;t have an account?
+            <button id="showSignupButton" type="button">Sign up</button>
+        </p>
+
+        <form id="signupForm" class="auth-form" hidden>
+            <label for="signupUsername">Username:</label>
+            <input id="signupUsername" type="text" minlength="3" maxlength="32" required>
+
+            <label for="signupPassword">Password:</label>
+            <input id="signupPassword" type="password" minlength="8" required>
+
+            <label for="confirmPassword">Confirm password:</label>
+            <input id="confirmPassword" type="password" minlength="8" required>
+            <label for="toggleSignupPassword">
+                <input id="toggleSignupPassword" type="checkbox">
+                Show passwords
+            </label>
+
+            <button type="submit">Create account</button>
+        </form>
+
+        <p id="signupSwitch" class="form-switch" hidden>
+            Already have an account?
+            <button id="showLoginButton" type="button">Log in</button>
+        </p>
 
         <p id="message" aria-live="polite"></p>
 
@@ -223,17 +277,55 @@
     <script>
         const passwordInput = document.getElementById("password");
         const loginForm = document.getElementById("loginForm");
+        const signupForm = document.getElementById("signupForm");
         const message = document.getElementById("message");
         const dashboard = document.getElementById("dashboard");
         const appMain = document.querySelector("main");
         const appHeading = document.getElementById("appHeading");
+        const loginSwitch = document.getElementById("loginSwitch");
+        const signupSwitch = document.getElementById("signupSwitch");
+
+        function clearMessage() {
+            message.textContent = "";
+            message.classList.remove("error");
+        }
+
+        document.getElementById("showSignupButton").addEventListener("click", function () {
+            loginForm.hidden = true;
+            loginSwitch.hidden = true;
+            signupForm.hidden = false;
+            signupSwitch.hidden = false;
+            clearMessage();
+            document.getElementById("signupUsername").focus();
+        });
+
+        document.getElementById("showLoginButton").addEventListener("click", function () {
+            signupForm.hidden = true;
+            signupSwitch.hidden = true;
+            loginForm.hidden = false;
+            loginSwitch.hidden = false;
+            document.getElementById("toggleSignupPassword").checked = false;
+            document.getElementById("signupPassword").type = "password";
+            document.getElementById("confirmPassword").type = "password";
+            clearMessage();
+            document.getElementById("username").focus();
+        });
 
         document.getElementById("togglePassword").addEventListener("change", function () {
             passwordInput.type = this.checked ? "text" : "password";
         });
 
+        document.getElementById("toggleSignupPassword").addEventListener("change", function () {
+            const inputType = this.checked ? "text" : "password";
+            document.getElementById("signupPassword").type = inputType;
+            document.getElementById("confirmPassword").type = inputType;
+        });
+
         function showDashboard(username) {
             loginForm.hidden = true;
+            signupForm.hidden = true;
+            loginSwitch.hidden = true;
+            signupSwitch.hidden = true;
             appHeading.hidden = true;
             appMain.classList.add("dashboard-active");
             passwordInput.value = "";
@@ -291,6 +383,53 @@
             }
         });
 
+        signupForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const username = document.getElementById("signupUsername").value.trim();
+            const password = document.getElementById("signupPassword").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+
+            if (password !== confirmPassword) {
+                message.textContent = "Passwords do not match.";
+                message.classList.add("error");
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    message.textContent = data.error || "Account creation failed.";
+                    message.classList.add("error");
+                    return;
+                }
+
+                signupForm.hidden = true;
+                signupSwitch.hidden = true;
+                loginForm.hidden = false;
+                loginSwitch.hidden = false;
+                document.getElementById("username").value = username;
+                passwordInput.value = "";
+                document.getElementById("signupPassword").value = "";
+                document.getElementById("confirmPassword").value = "";
+                document.getElementById("toggleSignupPassword").checked = false;
+                document.getElementById("signupPassword").type = "password";
+                document.getElementById("confirmPassword").type = "password";
+                message.textContent = "Account created. You can now log in.";
+                message.classList.remove("error");
+                passwordInput.focus();
+            } catch {
+                message.textContent = "Unable to connect to the server.";
+                message.classList.add("error");
+            }
+        });
+
         document.getElementById("logoutButton").addEventListener("click", async function () {
             try {
                 const response = await fetch("/api/logout", { method: "POST" });
@@ -300,6 +439,9 @@
 
                 dashboard.hidden = true;
                 loginForm.hidden = false;
+                signupForm.hidden = true;
+                loginSwitch.hidden = false;
+                signupSwitch.hidden = true;
                 appHeading.hidden = false;
                 appMain.classList.remove("dashboard-active");
                 document.getElementById("username").value = "";

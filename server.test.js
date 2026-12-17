@@ -79,4 +79,24 @@ test("registers an account, rejects invalid credentials, logs in, and logs out",
         headers: { Cookie: sessionCookie }
     });
     assert.deepEqual(await unauthenticated.json(), { authenticated: false });
+
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+        const rejectedLogin = await postJson("/api/login", {
+            username: "test_user",
+            password: "wrong-password"
+        });
+        assert.equal(rejectedLogin.status, 401);
+    }
+
+    const rateLimitedLogin = await postJson("/api/login", {
+        username: "test_user",
+        password: "wrong-password"
+    });
+    assert.equal(rateLimitedLogin.status, 429);
+
+    const registrationAfterLoginLimit = await postJson("/api/register", {
+        username: "second_user",
+        password: "another-valid-password"
+    });
+    assert.equal(registrationAfterLoginLimit.status, 201);
 });
