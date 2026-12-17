@@ -30,7 +30,7 @@
         }
 
         main.dashboard-active {
-            width: min(100%, 56rem);
+            width: min(100%, 60rem);
         }
 
         h1 {
@@ -38,7 +38,7 @@
             font-size: 1.75rem;
         }
 
-        main > p:first-of-type {
+        .app-heading p {
             margin: 0 0 1.5rem;
             color: #64748b;
         }
@@ -104,19 +104,31 @@
         }
 
         #dashboard {
-            margin-top: 2rem;
+            margin-top: 0;
         }
 
         .dashboard-heading {
-            margin-bottom: 1.5rem;
+            margin-bottom: 2rem;
+            padding: 1.75rem;
+            border-radius: 0.75rem;
+            background: linear-gradient(120deg, #1e3a8a, #2563eb);
+            color: #fff;
+        }
+
+        .dashboard-eyebrow {
+            margin: 0 0 0.5rem;
+            color: #bfdbfe;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
         }
 
         .dashboard-heading h2 {
-            margin: 0 0 0.5rem;
-            font-size: 1.6rem;
+            margin: 0 0 0.65rem;
+            font-size: clamp(1.5rem, 4vw, 2rem);
         }
 
-        .dashboard-heading p,
         .dashboard-card p {
             margin: 0;
             color: #475569;
@@ -124,16 +136,16 @@
 
         .dashboard-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
             gap: 1rem;
         }
 
         .dashboard-card {
-            min-height: 8rem;
+            min-height: 9rem;
             padding: 1.25rem;
-            border: 1px solid #dbeafe;
+            border: 1px solid #e2e8f0;
             border-radius: 0.75rem;
-            background: #eff6ff;
+            background: #f8fafc;
         }
 
         .dashboard-card h3 {
@@ -145,14 +157,14 @@
 
         .dashboard-value {
             color: #1e3a8a !important;
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             font-weight: 700;
             overflow-wrap: anywhere;
         }
 
         #logoutButton {
             min-width: 8rem;
-            margin-top: 1rem;
+            margin-top: 1.5rem;
             background: #dc2626;
         }
 
@@ -163,8 +175,10 @@
 </head>
 <body>
     <main>
-        <h1>Login Application</h1>
-        <p>QA Engineer: Viswa</p>
+        <header id="appHeading" class="app-heading">
+            <h1>Login Application</h1>
+            <p>QA Engineer: Viswa</p>
+        </header>
 
         <form id="loginForm">
             <label for="username">Username:</label>
@@ -184,8 +198,9 @@
 
         <section id="dashboard" hidden aria-live="polite">
             <header class="dashboard-heading">
+                <p class="dashboard-eyebrow">Account overview</p>
                 <h2 id="welcomeTitle">Welcome</h2>
-                <p>Your account overview and sign-in status.</p>
+                <p>You&apos;re signed in. Here&apos;s your account status.</p>
             </header>
             <div class="dashboard-grid">
                 <article class="dashboard-card">
@@ -211,6 +226,7 @@
         const message = document.getElementById("message");
         const dashboard = document.getElementById("dashboard");
         const appMain = document.querySelector("main");
+        const appHeading = document.getElementById("appHeading");
 
         document.getElementById("togglePassword").addEventListener("change", function () {
             passwordInput.type = this.checked ? "text" : "password";
@@ -218,6 +234,7 @@
 
         function showDashboard(username) {
             loginForm.hidden = true;
+            appHeading.hidden = true;
             appMain.classList.add("dashboard-active");
             passwordInput.value = "";
             message.textContent = "";
@@ -225,6 +242,7 @@
             document.getElementById("welcomeTitle").textContent = `Welcome, ${username}`;
             document.getElementById("accountStatus").textContent = `Account: ${username}`;
             dashboard.hidden = false;
+            document.title = "Dashboard | QA Login Testing";
         }
 
         async function checkSession() {
@@ -282,11 +300,13 @@
 
                 dashboard.hidden = true;
                 loginForm.hidden = false;
+                appHeading.hidden = false;
                 appMain.classList.remove("dashboard-active");
                 document.getElementById("username").value = "";
                 passwordInput.value = "";
                 message.textContent = "Logged out successfully.";
                 message.classList.remove("error");
+                document.title = "QA Login Testing";
             } catch {
                 message.textContent = "Unable to log out.";
                 message.classList.add("error");
